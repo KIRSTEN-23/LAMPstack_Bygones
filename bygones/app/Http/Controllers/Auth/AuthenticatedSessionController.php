@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,21 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        return match ($user->role) {
+
+            Role::ADMIN =>
+                redirect()->intended(route('dashboard.admin')),
+
+            Role::LEAD,
+            Role::COACH,
+            Role::COLLEAGUE =>
+                redirect()->intended(route('dashboard.facilitator')),
+
+            Role::APPRENTICE =>
+                redirect()->intended(route('dashboard.apprentice')),
+        };
     }
 
     /**
